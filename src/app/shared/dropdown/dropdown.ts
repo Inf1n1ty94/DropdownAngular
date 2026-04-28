@@ -14,10 +14,17 @@ export class DropdownComponent {
   @Input() multiple: boolean = false;
   @Input() pageSize: number = 5;
 
+  @Input() virtualScroll: boolean = true;
+  @Input() itemHeight: number = 34;
+  @Input() buffer: number = 5;
+
   selected: any = null;
   isOpen = false;
 
   visibleCount: number = this.pageSize;
+
+  startIndex = 0;
+  endIndex = 0;
 
   constructor(private elementRef: ElementRef) {}
 
@@ -26,6 +33,8 @@ export class DropdownComponent {
 
     if (this.isOpen) {
       this.visibleCount = this.pageSize;
+      this.startIndex = 0;
+      this.calculateVisibleItems();
     }
   }
 
@@ -49,7 +58,13 @@ export class DropdownComponent {
   }
 
   getVisibleOptions() {
-    return this.options.slice(0, this.visibleCount);
+    const source = this.options.slice(0, this.visibleCount);
+
+    if (!this.virtualScroll) {
+      return source;
+    }
+
+    return source.slice(this.startIndex, this.endIndex);
   }
 
   loadMore() {
@@ -61,13 +76,33 @@ export class DropdownComponent {
   onScroll(event: Event) {
     const target = event.target as HTMLElement;
 
-    const threshold = 20; 
-    const position = target.scrollTop + target.clientHeight;
-    const height = target.scrollHeight;
-
-    if (height - position <= threshold) {
+    const threshold = 20;
+    if (target.scrollHeight - (target.scrollTop + target.clientHeight) <= threshold) {
       this.loadMore();
     }
+
+    if (!this.virtualScroll) return;
+
+    const scrollTop = target.scrollTop;
+
+    this.startIndex = Math.floor(scrollTop / this.itemHeight) - this.buffer;
+    this.startIndex = Math.max(0, this.startIndex);
+
+    this.calculateVisibleItems(target.clientHeight);
+  }
+
+  calculateVisibleItems(containerHeight: number = 200) {
+    const visibleItems = Math.ceil(containerHeight / this.itemHeight);
+
+    this.endIndex = this.startIndex + visibleItems + this.buffer * 2;
+  }
+
+  getOffsetY(): number {
+    return this.startIndex * this.itemHeight;
+  }
+
+  getTotalHeight(): number {
+    return this.options.slice(0, this.visibleCount).length * this.itemHeight;
   }
 
   getLabel(option: any): string {

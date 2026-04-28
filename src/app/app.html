@@ -14,9 +14,10 @@
   [multiple]="true"
 ></app-dropdown>
 
-<h3>Lazy loading</h3>
+<h3>Виртуальный скролл</h3>
 <app-dropdown 
   [options]="bigList"
   [multiple]="true"
-  [pageSize]="5"
+  [pageSize]="50"
+  [virtualScroll]="false"
 ></app-dropdown>

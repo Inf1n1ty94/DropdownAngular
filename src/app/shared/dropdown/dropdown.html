@@ -18,12 +18,22 @@
     </div>
 
     <div 
-      class="dropdown-item"
-      *ngFor="let option of getVisibleOptions()"
-      (click)="select(option)"
-      [class.selected]="isSelected(option)"
+      class="virtual-container"
+      [style.height.px]="getTotalHeight()"
     >
-      {{ getLabel(option) }}
+      <div 
+        class="virtual-content"
+        [style.transform]="'translateY(' + getOffsetY() + 'px)'"
+      >
+        <div 
+          class="dropdown-item"
+          *ngFor="let option of getVisibleOptions()"
+          (click)="select(option)"
+          [class.selected]="isSelected(option)"
+        >
+          {{ getLabel(option) }}
+        </div>
+      </div>
     </div>
 
   </div>

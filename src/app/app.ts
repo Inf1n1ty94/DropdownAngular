@@ -16,5 +16,6 @@ export class AppComponent {
     { id: 2, name: 'Jane' },
     { id: 3, name: 'Mike' }
   ];
-  bigList = Array.from({ length: 50 }, (_, i) => `Item ${i + 1}`);
+  
+  bigList = Array.from({ length: 10000 }, (_, i) => `Item ${i + 1}`);
 }

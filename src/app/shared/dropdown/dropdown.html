@@ -3,11 +3,23 @@
     {{ getDisplayValue() }}
   </div>
 
-  <div 
-    class="dropdown-list"
-    *ngIf="isOpen"
-    (scroll)="onScroll($event)"
-  >
+  <div class="dropdown-list" *ngIf="isOpen" (scroll)="onScroll($event)">
+
+    <div *ngIf="searchable" class="search-box">
+      <input
+        type="text"
+        placeholder="Поиск..."
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <div 
+      *ngIf="allowCreate && searchText && getFilteredOptions().length === 0"
+      class="create-new"
+      (click)="createOption()"
+    >
+      Добавить "{{ searchText }}"
+    </div>
 
     <div 
       class="load-more"
@@ -17,14 +29,9 @@
       Показать ещё
     </div>
 
-    <div 
-      class="virtual-container"
-      [style.height.px]="getTotalHeight()"
-    >
-      <div 
-        class="virtual-content"
-        [style.transform]="'translateY(' + getOffsetY() + 'px)'"
-      >
+    <div class="virtual-container" [style.height.px]="getTotalHeight()">
+      <div class="virtual-content" [style.transform]="'translateY(' + getOffsetY() + 'px)'">
+
         <div 
           class="dropdown-item"
           *ngFor="let option of getVisibleOptions()"
@@ -33,6 +40,7 @@
         >
           {{ getLabel(option) }}
         </div>
+
       </div>
     </div>
 

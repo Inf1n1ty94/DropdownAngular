@@ -61,3 +61,25 @@
   top: 0;
   left: 0;
 }
+
+.search-box {
+  padding: 6px;
+  border-bottom: 1px solid #ddd;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.create-new {
+  padding: 8px;
+  background: #e8ffe8;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.create-new:hover {
+  background: #d6ffd6;
+}

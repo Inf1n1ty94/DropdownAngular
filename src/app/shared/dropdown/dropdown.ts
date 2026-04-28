@@ -11,15 +11,21 @@ import { CommonModule } from '@angular/common';
 export class DropdownComponent {
   @Input() options: any[] = [];
   @Input() labelKey: string | null = null;
+
   @Input() multiple: boolean = false;
-  @Input() pageSize: number = 5;
+  @Input() pageSize: number = 10;
 
   @Input() virtualScroll: boolean = true;
   @Input() itemHeight: number = 34;
   @Input() buffer: number = 5;
 
+  @Input() searchable: boolean = true;
+  @Input() allowCreate: boolean = true;
+
   selected: any = null;
   isOpen = false;
+
+  searchText: string = '';
 
   visibleCount: number = this.pageSize;
 
@@ -32,10 +38,15 @@ export class DropdownComponent {
     this.isOpen = !this.isOpen;
 
     if (this.isOpen) {
-      this.visibleCount = this.pageSize;
-      this.startIndex = 0;
-      this.calculateVisibleItems();
+      this.resetView();
     }
+  }
+
+  resetView() {
+    this.visibleCount = this.pageSize;
+    this.startIndex = 0;
+    this.searchText = '';
+    this.calculateVisibleItems();
   }
 
   select(option: any) {
@@ -57,15 +68,40 @@ export class DropdownComponent {
     }
   }
 
-  getVisibleOptions() {
-    const source = this.options.slice(0, this.visibleCount);
+  // поиск
+  onSearch(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.searchText = value.toLowerCase();
 
-    if (!this.virtualScroll) {
-      return source;
-    }
-
-    return source.slice(this.startIndex, this.endIndex);
+    this.visibleCount = this.pageSize;
+    this.startIndex = 0;
+    this.calculateVisibleItems();
   }
+
+  getFilteredOptions() {
+  const source = this.options.slice(0, this.visibleCount);
+
+  if (!this.searchable || !this.searchText) {
+    return source;
+  }
+
+  return source
+    .filter(opt =>
+      this.getLabel(opt).toLowerCase().includes(this.searchText)
+    )
+    .slice(0, this.visibleCount);
+}
+
+  // создание нового элемента
+  createOption() {
+  if (!this.searchable || !this.allowCreate || !this.searchText) return;
+
+  const newItem = this.searchText;
+
+  this.options = [...this.options, newItem];
+  this.select(newItem);
+  this.searchText = '';
+}
 
   loadMore() {
     if (this.visibleCount < this.options.length) {
@@ -93,8 +129,15 @@ export class DropdownComponent {
 
   calculateVisibleItems(containerHeight: number = 200) {
     const visibleItems = Math.ceil(containerHeight / this.itemHeight);
-
     this.endIndex = this.startIndex + visibleItems + this.buffer * 2;
+  }
+
+  getVisibleOptions() {
+    const source = this.getFilteredOptions();
+
+    if (!this.virtualScroll) return source;
+
+    return source.slice(this.startIndex, this.endIndex);
   }
 
   getOffsetY(): number {
@@ -102,7 +145,7 @@ export class DropdownComponent {
   }
 
   getTotalHeight(): number {
-    return this.options.slice(0, this.visibleCount).length * this.itemHeight;
+    return this.getFilteredOptions().length * this.itemHeight;
   }
 
   getLabel(option: any): string {
@@ -127,11 +170,9 @@ export class DropdownComponent {
     if (!this.selected) return 'Выберите...';
 
     if (this.multiple) {
-      if (!Array.isArray(this.selected) || this.selected.length === 0) {
-        return 'Выберите...';
-      }
+      if (!Array.isArray(this.selected)) return 'Выберите...';
 
-      return this.selected.map(item => this.getLabel(item)).join(', ');
+      return this.selected.map(i => this.getLabel(i)).join(', ');
     }
 
     return this.getLabel(this.selected);

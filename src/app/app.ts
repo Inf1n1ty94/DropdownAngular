@@ -1,12 +1,20 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { DropdownComponent } from './shared/dropdown/dropdown';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [DropdownComponent], 
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css']
 })
-export class App {
-  protected readonly title = signal('dropdown-project');
+export class AppComponent {
+  stringOptions = ['Apple', 'Banana', 'Orange'];
+
+  objectOptions = [
+    { id: 1, name: 'John' },
+    { id: 2, name: 'Jane' },
+    { id: 3, name: 'Mike' }
+  ];
+  bigList = Array.from({ length: 50 }, (_, i) => `Item ${i + 1}`);
 }

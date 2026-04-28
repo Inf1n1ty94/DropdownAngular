@@ -1,0 +1,30 @@
+<div class="dropdown">
+  <div class="dropdown-input" (click)="toggle()">
+    {{ getDisplayValue() }}
+  </div>
+
+  <div 
+    class="dropdown-list"
+    *ngIf="isOpen"
+    (scroll)="onScroll($event)"
+  >
+
+    <div 
+      class="load-more"
+      *ngIf="visibleCount < options.length"
+      (click)="loadMore()"
+    >
+      Показать ещё
+    </div>
+
+    <div 
+      class="dropdown-item"
+      *ngFor="let option of getVisibleOptions()"
+      (click)="select(option)"
+      [class.selected]="isSelected(option)"
+    >
+      {{ getLabel(option) }}
+    </div>
+
+  </div>
+</div>
